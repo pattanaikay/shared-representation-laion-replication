@@ -44,7 +44,7 @@ These rules prevent local/Colab/JarvisLabs integration drift:
 - [ ] **[LOCAL]** Add and commit the replication plan, this checklist, and `decision_log.md`.
 - [ ] **[LOCAL]** Add `.gitignore` entries for `.venv/`, `external/`, `data/`, `features/`, model weights, NIfTI files, HDF5 files, and PyTorch checkpoints.
 - [ ] **[LOCAL]** Clone the original repository into ignored path `external/shared-representations/`.
-- [ ] **[LOCAL]** Record the original Git commit SHA and Zenodo DOI in `upstream.lock`.
+- [x] **[LOCAL]** Record the original Git commit SHA and Zenodo DOI in `upstream.lock`.
 - [ ] **[LOCAL]** Create a Python 3.10 virtual environment.
 - [ ] **[LOCAL]** Inventory the upstream files needed for RDM/RSA, model extraction, connectivity, KMCCA, and figures.
 
@@ -68,11 +68,11 @@ Stop the first session after these seven items. Do not download data or modify u
 
 ### Repository provenance
 
-- [ ] Record original GitHub URL and commit SHA.
+- [x] Record original GitHub URL and commit SHA.
 - [ ] Record original Zenodo DOI and archive checksum.
 - [ ] Record LAION-fMRI GitHub URL and commit SHA.
-- [ ] Add the original paper, code, dataset, GLMsingle, and model citations to `README.md`.
-- [ ] Add attribution and the MIT notice before copying any upstream source file.
+- [x] Add the original paper, code, dataset, GLMsingle, and model citations to `README.md`.
+- [x] Add attribution and the MIT notice before copying any upstream source file; no upstream source is copied at present.
 
 ### Phase 0 gate
 
@@ -83,12 +83,12 @@ Stop the first session after these seven items. Do not download data or modify u
 
 ### 1A. Inspect and pin upstream locally
 
-- [ ] **[LOCAL]** Clone `memory-formation/shared-representations` without modifying it.
-- [ ] **[LOCAL]** Confirm the Git checkout matches the reviewed Zenodo artifact.
-- [ ] **[LOCAL]** Record `git rev-parse HEAD` in `upstream.lock`.
-- [ ] **[LOCAL]** Read `README.md`, `requirements.txt`, `models.yml`, and `derivatives/README.md`.
-- [ ] **[LOCAL]** Create `upstream_inventory.md` with four columns: reusable unchanged, needs wrapper, NSD-specific, not needed.
-- [ ] **[LOCAL]** Identify the smallest derivative-based notebook that can reproduce one original result without raw NSD data.
+- [x] **[LOCAL]** Clone `memory-formation/shared-representations` without modifying it.
+- [x] **[LOCAL]** Confirm the Git checkout matches the reviewed Zenodo artifact.
+- [x] **[LOCAL]** Record `git rev-parse HEAD` in `upstream.lock`.
+- [x] **[LOCAL]** Read `README.md`, `requirements.txt`, `models.yml`, and `derivatives/README.md`.
+- [x] **[LOCAL]** Create `upstream_inventory.md` with four columns: reusable unchanged, needs wrapper, NSD-specific, not needed.
+- [x] **[LOCAL]** Identify the smallest derivative-based notebook that can reproduce one original result without raw NSD data.
 
 ### 1B. Create the local development environment
 
@@ -230,4 +230,3 @@ Complete this only after the Colab pilot passes:
 ## Next milestone
 
 Do not rent a GPU yet. The next milestone is complete when Phase 1 passes and the local `sub-01/ses-01` Phase 2 validation succeeds. At that point, benchmark the bounded Colab pilot before choosing rented hardware.
-

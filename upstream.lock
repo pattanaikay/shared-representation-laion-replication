@@ -1,0 +1,25 @@
+# Immutable provenance for the upstream code used by this replication.
+schema_version: 1
+
+upstream:
+  name: shared-representations
+  local_path: external/shared-representations
+  git_url: https://github.com/memory-formation/shared-representations.git
+  git_commit: c1ebe1d4f1fd49e5f4f53b09f8c3d2a6acfb12e5
+  git_commit_date: 2026-03-20T15:19:23+01:00
+  zenodo_doi: 10.5281/zenodo.19581037
+  zenodo_url: https://doi.org/10.5281/zenodo.19581037
+  derivatives_doi: 10.6084/m9.figshare.30753239
+  license: MIT
+
+verification:
+  checked_at: 2026-09-01
+  checkout: clean
+  branch: main
+  origin_commit_matches: true
+  zenodo_artifact_match: previously_verified
+  zenodo_archive_sha256: PENDING_DOWNLOAD
+  note: >-
+    The local checkout is an unmodified Git checkout. The Zenodo archive
+    checksum remains pending until that archive is downloaded locally; do not
+    substitute a GitHub or Git archive checksum for the Zenodo file checksum.
