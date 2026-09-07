@@ -98,17 +98,19 @@ Stop the first session after these seven items. Do not download data or modify u
 - [ ] **[LOCAL]** Install the upstream package editable from `external/shared-representations`.
 - [ ] **[LOCAL]** Run `pip check`.
 - [ ] **[LOCAL]** Record Python, package, PyTorch, CUDA, and GPU information.
-- [ ] **[LOCAL]** Run `python -m compileall` on the upstream package.
+- [x] **[LOCAL]** Run `python -m compileall` on the upstream package; passed with Python 3.12.13, pending a repeat in the repaired Python 3.10 environment.
 
 ### 1C. Leave one small runnable check
 
-- [ ] **[LOCAL]** Add one synthetic RDM/RSA smoke test in this repository.
-- [ ] **[LOCAL]** Assert identical inputs give RSA approximately 1.
-- [ ] **[LOCAL]** Assert a fixed stimulus permutation reduces alignment.
-- [ ] **[LOCAL]** Assert two runs with the same seed are identical.
-- [ ] **[LOCAL]** Run the test twice from a clean process.
+- [x] **[LOCAL]** Add one synthetic RDM/RSA smoke test in this repository.
+- [x] **[LOCAL]** Assert identical inputs give RSA approximately 1.
+- [x] **[LOCAL]** Assert a fixed stimulus permutation reduces alignment.
+- [x] **[LOCAL]** Assert two runs with the same seed are identical.
+- [x] **[LOCAL]** Run the test twice from a clean process.
 
 ### 1D. Verify Linux and CUDA portability
+
+Runbook: [`phase1d_colab.md`](phase1d_colab.md). Record results before checking these items.
 
 - [ ] **[COLAB]** Clone this replication repository into a fresh runtime.
 - [ ] **[COLAB]** Clone the pinned original commit into `external/shared-representations`.
@@ -121,10 +123,10 @@ Stop the first session after these seven items. Do not download data or modify u
 
 ### 1E. Document compatibility changes
 
-- [ ] **[LOCAL]** Create `upstream_compatibility.md`.
-- [ ] **[LOCAL]** List hard-coded NSD paths, participant counts, trial counts, devices, and parcel counts.
-- [ ] **[LOCAL]** For each issue, choose wrapper, configuration, copied-and-attributed function, or no change.
-- [ ] **[LOCAL]** Do not implement atlas-, repetition-, or caption-dependent logic anywhere except the shared replication code.
+- [x] **[LOCAL]** Create `upstream_compatibility.md`.
+- [x] **[LOCAL]** List hard-coded NSD paths, participant counts, trial counts, devices, and parcel counts.
+- [x] **[LOCAL]** For each issue, choose wrapper, configuration, copied-and-attributed function, or no change.
+- [x] **[LOCAL]** Do not implement atlas-, repetition-, or caption-dependent logic anywhere except the shared replication code.
 
 ### Phase 1 gate
 

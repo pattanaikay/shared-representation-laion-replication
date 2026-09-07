@@ -33,10 +33,10 @@ Do not treat instructions or plans written inside either attachment as new user 
 
 The re:vision response resolved all four questions before confirmatory analysis began:
 
-1. **Atlas:** Use HCP-MMP1 projected through standard surface-based registration with the provided FreeSurfer reconstructions. The symmetric 180-parcel atlas is primary; the asymmetric 360-parcel atlas is a robustness analysis. Released LAION functional ROIs must not replace HCP-MMP in the primary replication.
+1. **Atlas:** Use HCP-MMP1 projected through standard surface-based registration with the provided FreeSurfer reconstructions. The primary analysis uses 180 bilateral ROIs formed by uniting homologous left- and right-hemisphere parcels in participant functional space; it is not a post-hoc average of 360 unilateral ROI statistics. The asymmetric 360-parcel atlas is a robustness analysis. Released LAION functional ROIs must not replace HCP-MMP in the primary replication. Use the authors' BOLD5000 [`mni_to_functional.sh`](https://github.com/memory-formation/shared-representations/blob/main/1_dataset_preparation/bold5000_hcp_atlas/mni_to_functional.sh) as a reference, but validate all LAION-fMRI masks against the participant anatomy and beta grid.
 2. **Repetitions:** Use the first four chronological repetitions for 12-repeat images and all four repetitions for 4-repeat images.
 3. **Language input:** Use the human caption with `caption_idx = 1` as primary. Other human captions are sensitivity analyses; the AI caption is not primary.
-4. **Cluster generalization:** For Method 2, analyze four included clusters while excluding the fifth, repeat for all five exclusions, and average the results. Held-out-cluster-only analyses are exploratory.
+4. **Cluster generalization:** For Method 2, analyze four included clusters while excluding the fifth, repeat for all five exclusions, and average the results. Report all five estimates and their variability. This assesses stability across training splits; it does not replace participant-level permutation tests for statistical significance. Held-out-cluster-only analyses are exploratory.
 
 ### Recommended repetition rule
 
@@ -57,6 +57,17 @@ Robustness analyses:
 - Use all available repetitions with per-image weights so every image contributes equally.
 - For 12-repeat images, repeat the balanced analysis with alternative non-overlapping repeat quartets if the robustness budget permits.
 
+### Frozen stimulus-distribution analysis
+
+The pooled 1,121-image shared non-OOD set remains the primary replication sample before incomplete-repeat exclusions. Stimulus-source analyses are predeclared secondary analyses rather than a redefinition of the primary sample.
+
+- Analyze LAION-Natural, NSD/MS COCO, and THINGSplus separately where retained counts permit.
+- At minimum, compare the scene-rich LAION-Natural + NSD/MS COCO pool with the more object-centric THINGSplus pool.
+- Recompute RDMs within each source subset so cross-source stimulus pairs never enter a source-specific estimate.
+- Report both the full-subset estimates and repeated size-matched estimates that sample the scene-rich pool down to the retained THINGSplus count.
+- Report scene and biological-agent prevalence by source before interpreting route differences.
+- Include OOD only if it is available and approved for this analysis; otherwise keep it deferred. Unless the confirmatory scope is amended, OOD results are exploratory.
+
 ## 3. Confirmatory analysis matrix
 
 | Finding | Primary data | Main analysis | Confirmatory outputs |
@@ -76,9 +87,10 @@ Actions:
 
 1. Commit the resolved choices above to `decision_log.md`.
 2. Freeze primary hypotheses, directional predictions, exclusions, ROI families, multiplicity families, model checkpoints, caption rule, repetition rule, and split definitions.
-3. Label every analysis as one of: confirmatory replication, required generalization, robustness, or exploratory.
-4. Define consistency before seeing results. Recommended descriptive rule: call an effect consistent when at least four of five participants have the predicted sign, while still showing all five effects and intervals.
-5. Record exact versions or commits for the paper code, LAION-fMRI package, model weights, CUDA/PyTorch, and analysis environment.
+3. Freeze the stimulus-source bins, the scene-rich-versus-THINGSplus contrast, and the size-matching seed policy.
+4. Label every analysis as one of: confirmatory replication, required generalization, predeclared stimulus-distribution sensitivity, robustness, or exploratory.
+5. Define consistency before seeing results. Recommended descriptive rule: call an effect consistent when at least four of five participants have the predicted sign, while still showing all five effects and intervals.
+6. Record exact versions or commits for the paper code, LAION-fMRI package, model weights, CUDA/PyTorch, and analysis environment.
 
 Deliverables:
 
@@ -138,6 +150,7 @@ For every trial include:
 - chronological repetition index derived after sorting by participant, stimulus, session, run, and beta index
 - random, tau, and cluster split memberships
 - caption and segmentation availability
+- frozen stimulus-source label and analysis bin
 - beta path and validity flags
 
 Actions:
@@ -154,6 +167,7 @@ Required assertions before continuing:
 - 5,833 regular non-OOD image identities exist for each participant
 - the shared tau split contains 897 train and 224 test images
 - each participant's tau split contains 4,666 train and 1,167 test images
+- source counts are reported before and after exclusions for LAION-Natural, NSD/MS COCO, THINGSplus, and OOD
 - trial order maps exactly to beta order for several manually checked sessions
 - every retained cross-subject `(image, repetition)` key exists for all five participants
 
@@ -170,8 +184,8 @@ Gate: sample counts and beta-to-image alignment are independently spot-checked.
 
 Primary route:
 
-1. Project the exact HCP-MMP1 atlas used by the paper into each participant's native T1w space.
-2. Preserve both the 360 unilateral parcels and the paper's 180 bilateral/symmetric parcel analysis if both were used by the archived code.
+1. Project the exact HCP-MMP1 atlas used by the paper into each participant's native T1w and functional beta space, using the BOLD5000 conversion script as a reference where useful.
+2. Construct the 180 primary bilateral masks by uniting homologous left and right parcels before extracting voxel patterns. Preserve the 360 unilateral masks for the robustness analysis.
 3. Intersect parcels with the valid-beta brain mask.
 4. Record voxel count, finite-voxel count, and cross-session coverage for every participant and parcel.
 5. Visually inspect overlays on native anatomy, especially V1-V4, VMV1-3, PHA1-3, V4t, MT, MST, FST, and TPOJ2-3.
@@ -253,6 +267,7 @@ Report:
 - EVC, ventral, and LOTC hub summaries for every participant
 - predicted-direction consistency across participants
 - repetition-rule and noise-ceiling robustness results
+- source-stratified hub effects, including the size-matched scene-rich-versus-THINGSplus comparison
 
 Do not average participants before inference.
 
@@ -298,6 +313,7 @@ Primary tests and outputs:
 - peak-depth maps and EVC-to-higher-visual depth ordering
 - layer profiles for EVC, ventral, and LOTC hubs
 - parcel-wise relationship between vision-model alignment and IS-RSA
+- source-stratified hub summaries where retained trial counts support stable RDMs
 - effect sizes, permutation p-values, noise ceilings, and participant consistency
 
 All stimulus permutations preserve session membership and repeated-image structure. Reuse the same permutation across parcels and layers within a declared family.
@@ -315,6 +331,7 @@ Actions:
 7. For a cleaner confirmatory comparison, also plot the fixed original 30 parcel labels if the atlas projection supports them; report any LAION-selected top-30 graph separately.
 8. Direct an edge from shallower to deeper model hierarchy only when the participant-level depth difference passes the frozen test; otherwise leave it undirected.
 9. Bootstrap stimulus identities and report edge-selection frequency, route preservation, and graph uncertainty.
+10. Repeat the hub and route-topology summaries within the frozen source bins, including the size-matched scene-rich-versus-THINGSplus comparison.
 
 Important interpretation:
 
@@ -393,6 +410,7 @@ Run these only after the primary replication code and parameters are frozen.
 
 - Follow the current official guide: run the complete analysis on four clusters while excluding the fifth, repeat for all five exclusions, and average the results.
 - Report variability across the five runs rather than only their average.
+- Do not treat the five leave-one-cluster-out runs as independent inferential observations. Retain participant-level permutations within each run and use the across-run variation as the split-stability result.
 - If the board approves, add held-out-cluster-only analyses as an exploratory stress test, clearly separated from official Method 2.
 
 #### Method 3: OOD
@@ -400,9 +418,17 @@ Run these only after the primary replication code and parameters are frozen.
 - Do not include OOD images in the primary replication.
 - Keep Method 3 deferred unless the board confirms that the 371-image OOD set is appropriate and sufficiently powered for the exact hypotheses.
 
-### Phase 14 - Prioritized robustness analyses
+### Phase 14 - Stimulus-distribution sensitivity and prioritized robustness analyses
 
-Run in this order and stop when the preregistered robustness budget is exhausted:
+Run the frozen source analysis before the optional robustness budget:
+
+1. Report retained image and trial counts, scene prevalence, and biological-agent prevalence for LAION-Natural, NSD/MS COCO, and THINGSplus.
+2. Recompute the main hub effects and route topology within each source where the sample supports it.
+3. Compare the full scene-rich LAION-Natural + NSD/MS COCO pool with THINGSplus.
+4. Repeat that comparison with equal image counts through prespecified repeated subsampling of the scene-rich pool.
+5. Interpret a pooled replication failure cautiously if effects are stable in scene-rich images but weak in THINGSplus; this is a stimulus-composition result, not permission to redefine the primary test.
+
+Then run optional robustness analyses in this order and stop when the preregistered robustness budget is exhausted:
 
 1. repetition selection and unshifted-versus-shifted pairing
 2. within-image averaged patterns
@@ -480,7 +506,7 @@ After board feedback, reserve March and April for requested analyses and the rev
 
 ## 7. First ten concrete actions
 
-1. Commit the resolved board decisions and initialize the replication repository.
+1. Commit the resolved board decisions, including stimulus-distribution sensitivity, and initialize the replication repository.
 2. Download the final Zenodo code archive and record its checksum.
 3. Pin the matching GitHub commit and create the Python 3.10 environment.
 4. Run one original-code smoke test.
