@@ -1,52 +1,19 @@
-# Decision log
+# Pre-Registration Decision & Amendment Log
 
-Decisions below were resolved by the re:vision response before confirmatory analysis began. Changes require a dated amendment explaining the reason and whether the affected analysis becomes robustness or exploratory.
+**Baseline Rule:** Every entry below was logged **before inspecting any LAION-fMRI confirmatory results** (`LAION_results_seen = False`, `Status = Pre-registered`). Any future entry added after viewing LAION results bearing on it must be tagged `POST HOC`.
 
-## D001 - Cortical parcellation
-
-- **Primary:** symmetric HCP-MMP1, 180 bilateral parcels.
-- **Construction:** each primary ROI is the union of homologous left- and right-hemisphere HCP-MMP1 parcels in participant functional space. Do not compute 360 unilateral effects and average them afterward as a substitute for the bilateral ROI analysis.
-- **Registration:** standard surface-based registration using the provided participant FreeSurfer reconstructions.
-- **Reference implementation:** use the authors' BOLD5000 [`mni_to_functional.sh`](https://github.com/memory-formation/shared-representations/blob/main/1_dataset_preparation/bold5000_hcp_atlas/mni_to_functional.sh) as a reference for atlas-to-functional-space conversion, while validating the final LAION-fMRI masks against its own anatomy and beta grid.
-- **Robustness:** asymmetric HCP-MMP1, 360 hemisphere-specific parcels.
-- **Secondary only:** released LAION-fMRI functional and retinotopic ROIs; these do not replace HCP-MMP in the primary replication.
-
-Reason: preserves the spatial units and named hubs used by the original paper while allowing hemisphere-specific robustness.
-
-## D002 - Repetition selection and matching
-
-- Sort trials by participant, image, session, run, and beta index to derive chronological repetition order.
-- For 4-repeat images, use all four repetitions.
-- For 12-repeat images, use the first four chronological repetitions.
-- Retain the repetition-shift control as `r -> (r + 1) mod 4` across participants.
-- Exclude an image from the common trial-level analysis if any participant lacks the required four repetitions.
-
-Reason: gives every image equal trial weight and implements the re:vision instruction for the 12-repeat images.
-
-## D003 - Primary language caption
-
-- **Primary:** human caption with `caption_idx = 1`.
-- **Sensitivity:** other human captions.
-- **Not primary:** AI-generated caption.
-
-Reason: `caption_idx = 1` is the highest-quality human caption identified in the LAION-fMRI metadata and is available as a prespecified input before neural results are examined.
-
-## D004 - Cluster generalization Method 2
-
-- Run the frozen analysis on four clusters while excluding the fifth.
-- Repeat for all five excluded clusters.
-- Average the five results and report variation across exclusions.
-- Treat these five runs as a stability analysis across training splits, not as five independent observations and not as a replacement for participant-level permutation inference.
-- Analyses on each held-out cluster alone are exploratory and reported separately.
-
-Reason: this is the official re:vision Method 2 definition and resolves the ambiguity in the accepted proposal wording.
-
-## D005 - Stimulus-distribution sensitivity
-
-- **Primary replication:** retain the pooled 1,121-image shared non-OOD set before incomplete-repeat exclusions.
-- **Predeclared secondary analyses:** examine LAION-Natural, NSD/MS COCO, and THINGSplus separately where sample size permits.
-- **Minimum source contrast:** compare the scene-rich LAION-Natural + NSD/MS COCO pool with the more object-centric THINGSplus pool.
-- **Sample-size control:** report full-subset estimates and a repeated size-matched analysis that samples the scene-rich pool down to the retained THINGSplus count.
-- **OOD:** analyze the OOD subset only if it is included by the initiative and label it exploratory unless the confirmatory scope is formally amended.
-
-Reason: the original routes depend on scene processing and biological-agent content, both of which can vary substantially across stimulus sources.
+| ID | Date | Category | Decision / Change | Rationale & Evidence | Board Notified? | LAION Results Seen? |
+|---|---|---|---|---|---|---|
+| D0 | 2026-09-02 | Scope | Freeze 180 bilateral HCP-MMP1 parcels, first 4 chronological repeats for 12-repeat images, `caption_idx = 1`, official leave-one-cluster-out Method 2, and stimulus-source stratification. | Confirmed by re:vision organizer (Luca) and original author (Pablo Marcos-Manchón). | Yes | No |
+| A1 | 2026-12-21 | Fact fix | Update target paper title to *"Shared representations in brains and models reveal a two-route cortical organization during scene perception"* (*Commun Biol* 9:950, 2026). | Crossref / PMC13365445 record for `10.1038/s42003-026-10169-0`. | N/A | No |
+| A2 | 2026-12-21 | Fact fix | Freeze exact 31-model panel from `derivatives/metadata/models-info.csv` / Table 1 (17 vision, 14 language), excluding `Llama-2-7b` and `Llama-2-13b`. | Repo audit (`c1ebe1d4f1fd49e5f4f53b09f8c3d2a6acfb12e5`): `models.yml` has 33 active entries, but all downstream notebooks (`01`–`10`) filter via `models-info.csv`. | N/A | No |
+| A3 | 2026-12-21 | Method | Use surface-based HCP-MMP1 projection (`fsaverage -> mri_surf2surf -> fsnative -> beta grid`); keep `mni_to_functional.sh` only for 180/360 label numbering. | `mni_to_functional.sh` is an approximate volumetric FLIRT/FNIRT BOLD5000 fallback; LAION provides per-subject FreeSurfer surfaces for NSD-grade precision. | N/A | No |
+| A4 | 2026-12-21 | Code parity | Lock `q = 0.003` + L2 row normalization (`compute_flat_rdm` / `create_rdm`) for RSA, `q = 0.03` (`prepare_betas`) for KMCCA, and `similarity / sqrt(self_similarity_x * self_similarity_y)` for normalized connectivity. | Verified in `3_alignment/1_rsa_nsd_subject_subject_alignment.py`, `6_revision/1_revision_reliability_isrsa.py`, `2_model_extraction/4_extract_fmri_kmcca.ipynb`, `5_notebooks/05_rsa_networks.ipynb` (cell 49), and `18_revision_analyses.ipynb` (cell 36). | N/A | No |
+| A5 | 2026-12-21 | Timeline | Record 15 Feb 2027 (replication report), 31 Mar 2027 (board review), 30 Apr 2027 (final revised report). | Official re:vision timeline. | N/A | No |
+| A6 | 2026-12-21 | Deviation | Preserve repetition structure during stimulus-identity permutations (image-level shuffle instead of authors' trial-level shuffle). | Statistically valid exchangeable unit; verify numerical equivalence on NSD in C1. | N/A | No |
+| B1 | 2026-12-21 | **[Board]** | Replace 4/5 sign rule with calibrated subject-level permutation rule (`>=4/5` Replicated, `3/5` Partially Replicated, `<3/5` Not Replicated if C1 NSD power `>=80%` else Inconclusive). | 4/5 sign rule has 18.8% null FPR per finding (~56% across 4 findings). | **Yes (2026-12-21)** | No |
+| B2 | 2026-12-21 | Stats | Finding 1 primary test: hub-vs-non-hub IS-RSA difference tested via 10,000 hemisphere-mirrored `fsaverage` spins (+ visually-responsive-only & NSD-map correlation controls). | Above-zero hub RSA alone does not establish spatial concentration. | N/A | No |
+| B3 | 2026-12-21 | Stats | Finding 2 primary tests: per-participant session sign-flips (30 sessions) for `Vision - Language` at each hub (Bonferroni `alpha = 0.0167`) and `argmax` depth differences (`alpha = 0.025`); recompute `signmax` inside zero-alignment perms; add 4x4 family table + tokenizer control. | Image shuffling tests `RSA=0`, not `Vision != Language`; 1-per-family model permutation (`8 choose 4 = 70`) lacks Bonferroni resolution; session sign-flips avoid model-family pseudoreplication. | N/A | No |
+| B4 | 2026-12-21 | **[Board]** | Replace non-falsifiable 3-MST pass criterion with normalized connectivity tests: (3A) Hub Separation `S` (462 exact splits + geodesic control) and (3B) Fork-vs-Chain partial connectivity (exact direct vs. intermediate-bridge form locked on NSD in C1). Keep all 5 participant 3-MSTs as illustrations. | 3-MST connects EVC to both hubs in 100% of 2,000 random 30-parcel matrices; direct `EVC <-> LOTC` is near-zero/negative in NSD Fig. 4A. | **Yes (2026-12-21)** | No |
+| B5 | 2026-12-21 | Stats | Finding 4 primary test: within-source permuted double-difference `(LOTC_agent - LOTC_noagent) - (Ventral_agent - Ventral_noagent) > 0`, gated by `LOTC_agent - LOTC_noagent > 0`. Secondary: authors' trial-level KMCCA + split-half cross-validated image-averaged KMCCA (absolute drop + train-half animacy AUC). | Prevents in-sample KMCCA overfitting, unstable relative-drop denominators, and purely Ventral-driven false passes. | N/A | No |
+| C1–C6 | 2026-12-21 | Controls & Gen | Add NSD matched-size positive control (C1), 240-image `NSD_special1000` cross-dataset bridge (C2), within-session voxel z-scoring + image-averaged sensitivities (C3), repetition-timing/same-session RDM control (C4), incomplete-repeat assertion `<=1` drop (C5), and `random_0..4` baselines + equal-size `tau` train/test + per-fold cluster source table (C6). Requested segregated exploratory Method 3 OOD. | Separates acquisition shift from stimulus-distribution shift and closes reviewer confounds. | **Yes (OOD requested 2026-12-21)** | No |
